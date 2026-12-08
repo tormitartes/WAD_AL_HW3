@@ -1,38 +1,77 @@
-# wad-hw3
+# wad-hw4
 
-This template should help get you started developing with Vue 3 in Vite.
+## How to run the app locally  
 
-## Recommended IDE Setup
+### 1. Install dependencies  
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+From the repository root run:  
+```npm install```  
+If PowerShell blocks `npm.ps1`, use npm.cmd instead of `npm`.  
 
-## Recommended Browser Setup
+### 2. Create the PostgreSQL database  
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+Open PowerShell and check whether PostgreSQL is accepting connections:  
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\pg_isready.exe' -h localhost -p 5432
+```
+If you see `accepting connections`, continue with the setup. If you see `no response` ask AI for help.  
 
-## Customize configuration
+Once the server is accepting connection, run this command:  
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -h localhost -p 5432 -U postgres -d postgres -W
+```
+Adjust the installation path if needed.  
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+Enter the password for the PostgresSQL admin account `postgres`. When you see the `postgres=#` prompt, run these command one at a time:  
+```sql
+CREATE ROLE wad_hw4_app LOGIN;
+\password wad_hw4_app
+CREATE DATABASE wad_hw4 OWNER wad_hw4_app;
+```  
+Rememember the password you set for `wad_hw4_app`, you will need it later. Type `\q` to return to PowerShell.  
 
-## Project Setup
+### 3. Configure the environment  
 
-```sh
-npm install
+Create a new file `.env` next to `package.json` with a following content:  
+```dotenv
+PGHOST=127.0.0.1
+PGPORT=5432
+PGDATABASE=wad_hw4
+PGUSER=wad_hw4_app
+PGPASSWORD="your-database-password"
+JWT_SECRET=your-generated-secret
 ```
 
-### Compile and Hot-Reload for Development
+Replace `PGPASSWORD` with the password you set in the previous step.  
+Replace `JWT_Secret` with a value you get from a following command:  
+```sh
+node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"
+```
 
+Keep `.env` local. It contains your database password and JWT signing secret. DO NOT push it to GitHub!  
+
+### 4. Start the backend and frontend  
+
+In one terminal, start the backend:  
+```sh
+node --env-file=.env server.js
+```
+
+In a second terminal, start the Vue frontend:  
 ```sh
 npm run dev
+```  
+
+Open the URL printed by Vite (second terminal). The login page opens of you are signed out.  
+
+### 5. Create a test account  
+
+Create a local test account with PowerShell:  
+```powershell
+Invoke-RestMethod -Method Post `
+  -Uri 'http://localhost:3000/api/signup' `
+  -ContentType 'application/json' `
+  -Body '{"email":"test@example.com","password":"Testaccount_123"}'
 ```
 
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
+Sign in on the Vue login page with `test@example.com` and `Testkonto_123`.

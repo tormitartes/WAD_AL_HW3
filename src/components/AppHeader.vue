@@ -2,7 +2,7 @@
   <header class="header">
     <nav class="nav">
       <router-link to="/">Home</router-link>
-      <router-link to="/signup">Signup</router-link>
+      <RouterLink :to="{ name: 'contacts' }">Contacts</RouterLink>
     </nav>
   </header>
 </template>

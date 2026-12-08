@@ -1,10 +1,19 @@
 <template>
   <main class="main-page">
-    <PostItem v-for="post in posts" :key="post.id" :post-id="post.id" />
+    <p v-if="error">{{ error }}</p>
+    <PostItem v-for="post in posts" :key="post.id" :post="post" />
+    <div class="post-actions">
+      <RouterLink class="post-action" :to="{ name: 'add-post' }">
+        Add post
+      </RouterLink>
 
-    <div class="reset-container">
-      <button class="reset-button" @click="resetLikes">
-        Reset Likes
+      <button
+          class="post-action"
+          type="button"
+          :disabled="deleting || posts.length === 0"
+          @click="deleteAllPosts"
+      >
+        Delete all
       </button>
     </div>
   </main>
@@ -15,18 +24,48 @@ import PostItem from '../components/PostItem.vue'
 
 export default {
   name: 'HomeView',
-  components: {
-    PostItem,
+  components: { PostItem },
+
+  data() {
+    return {
+      posts: [],
+      error: '',
+      deleting: false
+    }
   },
-  computed: {
-    posts() {
-      return this.$store.state.posts
-    },
+
+  async mounted() {
+    try {
+      const response = await fetch('/api/posts')
+
+      if (!response.ok) {
+        throw new Error('Loading posts failed.')
+      }
+
+      this.posts = await response.json()
+    } catch {
+      this.error = 'Loading posts failed.'
+    }
   },
 
   methods: {
-    resetLikes() {
-      this.$store.commit('resetLikes')
+    async deleteAllPosts() {
+      this.error = ''
+      this.deleting = true
+
+      try {
+        const response = await fetch('/api/posts', { method: 'DELETE' })
+
+        if (!response.ok) {
+          throw new Error('Deleting posts failed.')
+        }
+
+        this.posts = []
+      } catch {
+        this.error = 'Deleting posts failed.'
+      } finally {
+        this.deleting = false
+      }
     },
   },
 }
@@ -69,5 +108,29 @@ export default {
 .reset-button:focus-visible {
   outline: 3px solid #ff9aa5;
   outline-offset: 3px;
+}
+
+.post-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: 6px;
+}
+
+.post-action {
+  display: inline-block;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background-color: #2c3e50;
+  color: white;
+  font-size: 16px;
+  text-decoration: none;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.post-action:hover {
+  background-color: #4c6078;
 }
 </style>

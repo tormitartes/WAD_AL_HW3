@@ -1,6 +1,6 @@
 <template>
   <footer class="footer">
-    <p>&copy; 2026 University of Tartu - Web Application Development, Homework 3</p>
+    <p>&copy; 2026 University of Tartu - Web Application Development, Homework 4</p>
   </footer>
 </template>
 

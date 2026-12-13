@@ -1,42 +1,30 @@
 <template>
-  <article class="post">
-    <div class="post-meta">
-      <span>👤 {{ post.author }}</span>
-      <span>{{ formattedDate }}</span>
-    </div>
-    <img v-if="post.image" :src="post.image" :alt="post.imageAlt" class="post-image" />
-    <p class="post-text">{{ post.text }}</p>
-    <button @click="likePost">
-      👍 {{post.likes}}
-    </button>
-  </article>
+  <router-link class="post-link" :to="{ name: 'post', params: { id: post.id } }">
+    <article class="post">
+      <time class="post-date" :datetime="post.created_at">
+        {{ formattedDate }}
+      </time>
+      <p class="post-text">{{ post.body }}</p>
+    </article>
+  </router-link>
 </template>
 
 <script>
 export default {
   name: 'PostItem',
   props: {
-    postId: {
-      type: Number,
+    post: {
+      type: Object,
       required: true,
     },
   },
   computed: {
-    post() {
-      return this.$store.state.posts.find((p) => p.id === this.postId)
-    },
     formattedDate() {
-      return new Date(this.post.createdAt).toLocaleDateString('en-US', {
-        year: 'numeric',
+      return new Date(this.post.created_at).toLocaleDateString('en-US', {
         month: 'short',
         day: 'numeric',
-        timeZone: 'UTC',
+        year: 'numeric',
       })
-    },
-  },
-  methods: {
-    likePost() {
-      this.$store.commit('incrementLikes', this.postId)
     },
   },
 }
@@ -81,5 +69,14 @@ button {
 }
 button:hover {
   background-color: #a3a0a0;
+}
+.post-date {
+  display: block;
+  text-align: right;
+}
+.post-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 </style>

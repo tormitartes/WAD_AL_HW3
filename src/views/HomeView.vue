@@ -1,5 +1,11 @@
 <template>
   <main class="main-page">
+    <div class="top-bar">
+      <button class="post-action" type="button" @click="logout">
+        Logout
+      </button>
+    </div>
+
     <p v-if="error">{{ error }}</p>
     <PostItem v-for="post in posts" :key="post.id" :post="post" />
     <div class="post-actions">
@@ -49,6 +55,15 @@ export default {
   },
 
   methods: {
+    // asks the server to clear the httpOnly cookie, then goes to the login page
+    async logout() {
+      try {
+        await fetch('/api/logout', { method: 'POST' })
+      } finally {
+        this.$router.push('/login')
+      }
+    },
+
     async deleteAllPosts() {
       this.error = ''
       this.deleting = true
@@ -76,6 +91,12 @@ export default {
   max-width: 750px;
   margin: 0 auto;
   padding: 20px 10px;
+}
+
+.top-bar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
 }
 
 .reset-container {
@@ -132,5 +153,10 @@ export default {
 
 .post-action:hover {
   background-color: #4c6078;
+}
+
+.post-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 </style>

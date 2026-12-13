@@ -9,6 +9,25 @@ const app = express()
 app.use(express.json())
 app.use(cookieParser())
 
+const jwtSecret = process.env.JWT_SECRET
+
+if (!jwtSecret) {
+    throw new Error('JWT_SECRET is missing from .env')
+}
+
+const cookieOptions = {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+}
+
+function startSession(res, userId) {
+    const token = jwt.sign({ userId }, jwtSecret, { expiresIn: '1h' })
+    res.cookie('jwt', token, { ...cookieOptions, maxAge: 60 * 60 * 1000 })
+    return token
+}
+
 function requireAuth(req, res, next) {
     const token = req.cookies.jwt
 
@@ -31,12 +50,6 @@ app.get('/api/session', requireAuth, (req, res) => {
 })
 
 app.use('/api/posts', requireAuth)
-
-const jwtSecret = process.env.JWT_SECRET
-
-if (!jwtSecret) {
-    throw new Error('JWT_SECRET is missing from .env')
-}
 
 app.get('/api/posts', async (req, res) => {
     try {
@@ -163,14 +176,6 @@ app.delete('/api/posts', async (req, res) => {
     }
 })
 
-await pool.query(`
-  CREATE TABLE IF NOT EXISTS posts (
-    id SERIAL PRIMARY KEY,
-    body TEXT NOT NULL,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
-  )
-`)
-
 app.post('/api/signup', async (req, res) => {
     const { email, password } = req.body ?? {}
 
@@ -210,7 +215,9 @@ app.post('/api/signup', async (req, res) => {
             return res.status(409).json({ error: 'Email is already registered' })
         }
 
-        res.status(201).json(user)
+        const token = startSession(res, user.id)
+
+        res.status(201).json({ ...user, token })
     } catch (error) {
         console.error(error)
         res.status(500).json({ error: 'Could not create account' })
@@ -239,22 +246,27 @@ app.post('/api/login', async (req, res) => {
             return res.status(401).json({ error: 'Invalid email or password' })
         }
 
-        const token = jwt.sign({ userId: user.id }, jwtSecret, { expiresIn: '1h' })
+        const token = startSession(res, user.id)
 
-        res.cookie('jwt', token, {
-            httpOnly: true,
-            sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
-            maxAge: 60 * 60 * 1000,
-            path: '/',
-        })
-
-        res.json({ id: user.id, email: user.email })
+        res.json({ id: user.id, email: user.email, token })
     } catch (error) {
         console.error(error)
         res.status(500).json({ error: 'Could not log in' })
     }
 })
+
+app.post('/api/logout', (req, res) => {
+    res.clearCookie('jwt', cookieOptions)
+    res.json({ message: 'Logged out' })
+})
+
+await pool.query(`
+  CREATE TABLE IF NOT EXISTS posts (
+    id SERIAL PRIMARY KEY,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+  )
+`)
 
 await pool.query(`
   CREATE TABLE IF NOT EXISTS users (

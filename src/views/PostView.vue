@@ -1,10 +1,14 @@
 <template>
   <main class="post-page">
     <h1>A Post</h1>
+
     <p v-if="error" role="alert">{{ error }}</p>
+
     <template v-if="post.id">
-      <label for="post-body">Body</label>
-      <textarea id="post-body" v-model="post.body"></textarea>
+      <div class="form-row">
+        <label for="post-body">Body</label>
+        <textarea id="post-body" placeholder="text" v-model="post.body"></textarea>
+      </div>
       <div class="buttons">
         <button @click="updatePost" class="updatePost">Update</button>
         <button @click="deletePost" class="deletePost">Delete</button>
@@ -67,25 +71,79 @@ export default {
 
 <style scoped>
 .post-page {
-  max-width: 400px;
-  margin: 0 auto;
+  margin: 16px;
   padding: 32px 16px;
-  display: grid;
-  gap: 8px;
+  display: block;
+  background-color: lightgray;
+  width: calc(100% - 32px);
+  max-width: 520px;
+  margin: 40px auto;
+  padding: 32px 16px;
+}
+
+h1 {
+  font-size: 16px;
+  font-weight: normal;
+  text-align: center;
+}
+
+.form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 18px 18px 18px 70px;
+}
+
+label {
+  font-size: 17px;
 }
 
 textarea {
-  min-height: 100px;
-  padding: 8px;
+  max-width: 280px;
+  min-width: 0;
+  min-height: 42px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 10px;
+  text-align: center;
 }
 
 .buttons {
   display: flex;
-  gap: 8px;
+  justify-content: center;
+  gap: 14px;
 }
 
 button {
-  padding: 8px 16px;
+  min-width: 90px;
+  padding: 8px 24px;
+  border: none;
+  border-radius: 999px;
+  background-color: #8fb0e6;
+  font-size: 15px;
   cursor: pointer;
+}
+
+button:hover {
+  background-color: #6f9bdc;
+}
+
+[role='alert'] {
+  text-align: center;
+  color: #8a1f1b;
+}
+
+@media (max-width: 480px) {
+  .form-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    margin: 18px;
+  }
+
+  textarea {
+    max-width: none;
+  }
 }
 </style>

@@ -30,6 +30,7 @@ const routes = [
     component: PostView,
     meta: { requiresAuth: true },
   },
+  { path: '/posts', redirect: '/' },
   {
     path: '/contacts',
     name: 'contacts',

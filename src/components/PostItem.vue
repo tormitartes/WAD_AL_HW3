@@ -1,10 +1,12 @@
 <template>
-  <article class="post">
-    <time class="post-date" :datetime="post.created_at">
-      {{ formattedDate }}
-    </time>
-    <p class="post-text">{{ post.body }}</p>
-  </article>
+  <router-link class="post-link" :to="{ name: 'post', params: { id: post.id } }">
+    <article class="post">
+      <time class="post-date" :datetime="post.created_at">
+        {{ formattedDate }}
+      </time>
+      <p class="post-text">{{ post.body }}</p>
+    </article>
+  </router-link>
 </template>
 
 <script>
@@ -71,5 +73,10 @@ button:hover {
 .post-date {
   display: block;
   text-align: right;
+}
+.post-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
 }
 </style>

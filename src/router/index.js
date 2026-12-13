@@ -4,6 +4,7 @@ import SignupView from '../views/SignupView.vue'
 import AddPostView from '../views/AddPostView.vue'
 import ContactsView from '../views/ContactsView.vue'
 import LoginView from '../views/LoginView.vue'
+import PostView from '../views/PostView.vue'
 
 const routes = [
   {
@@ -22,6 +23,12 @@ const routes = [
     name: 'add-post',
     component: AddPostView,
     meta: { requiresAuth: true }
+  },
+    {
+    path: '/posts/:id',
+    name: 'post',
+    component: PostView,
+    meta: { requiresAuth: true },
   },
   {
     path: '/contacts',
